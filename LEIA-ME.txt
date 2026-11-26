@@ -1,0 +1,38 @@
+MOCKUP CANECAS — V1.0
+
+Aplicativo PWA de apresentação de canecas brancas em duas vistas.
+
+USO
+1. Abra o endereço do aplicativo no navegador.
+2. Toque em Carregar arte e selecione o arquivo completo (proporção 21 x 9,5 cm).
+3. Arraste com um dedo; use dois dedos para ampliar/reduzir ou os botões + e -.
+4. A linha central separa as metades. Encaixar preserva a imagem inteira;
+   Preencher cobre a área sem deformar, podendo cortar bordas.
+5. Toque em Aplicar nas canecas. O programa faz a projeção cilíndrica das metades.
+6. Salvar PNG exporta a apresentação de 1448 x 1086 pixels. Compartilhar usa
+   o menu de compartilhamento do aparelho quando disponível; caso contrário, salva PNG.
+
+TESTE LOCAL NO COMPUTADOR
+Extraia o ZIP. Abra um terminal na pasta que contém index.html.
+Com Python instalado, execute: python -m http.server 8080
+No navegador, abra http://localhost:8080. Para o Windows, se necessário, use py -m http.server 8080.
+A versão HTML independente, fornecida separadamente, pode ser aberta direto no navegador para testar o editor.
+
+PUBLICAÇÃO E INSTALAÇÃO NO CELULAR
+Hospede a pasta com todos os arquivos em um serviço de hospedagem estática HTTPS.
+Pode usar um projeto próprio e separado no Firebase Hosting, GitHub Pages ou outro host estático.
+Não é necessário banco de dados, API ou login. Não misture com arquivos de outro projeto.
+No Android, abra o endereço HTTPS no Chrome e use Instalar ou Adicionar à tela inicial.
+No iPhone, abra no Safari e use Compartilhar > Adicionar à Tela de Início.
+O manifest e o service worker foram incluídos para instalação e cache offline após a primeira visita.
+O aplicativo não foi publicado e não possui endereço público ou APK nesta entrega.
+
+LIMITES
+A base fotográfica é fixa; a projeção é calibrada para essas duas canecas.
+É uma simulação 2D com curvatura e iluminação da foto, não um modelo 3D rotacionável
+nem uma prova física de cor ou impressão. Ajuste a arte conforme a necessidade.
+As imagens são processadas localmente no navegador e não enviadas a servidores.
+Ao fechar/recarregar a página a arte não é guardada automaticamente; salve o PNG antes.
+O editor foi testado em Chromium com viewport móvel, incluindo upload, zoom por botão,
+aplicar, exportar, inverter e limpar. A instalação e o cache offline não foram validados
+em dispositivo físico; o ambiente de teste bloqueou a navegação local HTTP.
