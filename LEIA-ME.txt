@@ -1,4 +1,4 @@
-MOCKUP CANECAS — V1.0
+MOCKUP CANECAS — V6.0
 
 Aplicativo PWA de apresentação de canecas brancas em duas vistas.
 
@@ -36,3 +36,5 @@ Ao fechar/recarregar a página a arte não é guardada automaticamente; salve o 
 O editor foi testado em Chromium com viewport móvel, incluindo upload, zoom por botão,
 aplicar, exportar, inverter e limpar. A instalação e o cache offline não foram validados
 em dispositivo físico; o ambiente de teste bloqueou a navegação local HTTP.
+
+V6: curvas superior e inferior calibradas na fotografia, projeção cilíndrica inversa e cache atualizado. Após atualizar o site, confira V6 no cabeçalho.

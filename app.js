@@ -113,7 +113,7 @@ setupGesture(layerCanvas,e=>normPoint(e,layerCanvas,RW,RH),(old,now)=>{const sta
 edit.addEventListener('wheel',e=>{e.preventDefault();const p=normPoint(e,edit,W,H);artZoomTo(artDraft.z*Math.exp(-e.deltaY*.0015),p.x,p.y)},{passive:false});
 layerCanvas.addEventListener('wheel',e=>{e.preventDefault();const p=normPoint(e,layerCanvas,RW,RH);layerZoomTo(activeLayerState().z*Math.exp(-e.deltaY*.0015),p.x,p.y)},{passive:false});
 
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!f.type.startsWith('image/')&&f.type){toast('Escolha um arquivo de imagem.');return}try{artSource=await fileToCanvas(f);openArtEditor(artSaved||artDimensions())}catch{toast('Não foi possível abrir a imagem. Tente PNG ou JPG.')}});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!f.type.startsWith('image/')&&f.type){toast('Escolha um arquivo de imagem.');return}try{artSource=await fileToCanvas(f);openArtEditor(artDimensions('fill'))}catch{toast('Não foi possível abrir a imagem. Tente PNG ou JPG.')}});
 $('bgFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!f.type.startsWith('image/')&&f.type){toast('Escolha um arquivo de imagem.');return}try{bgImage=await fileToCanvas(f,3200);bgSaved=layerDimensions(bgImage,'fill',RW,RH);renderFinal();updateButtons();toast('Fundo carregado. Se quiser, ajuste a posição.')}catch{toast('Não foi possível abrir a imagem de fundo.')}});
 $('logoFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!f.type.startsWith('image/')&&f.type){toast('Escolha um arquivo de imagem.');return}try{logoImage=await fileToCanvas(f,2400);const dims=layerDimensions(logoImage,'fit',RW,RH);const scale=.34;logoSaved={...dims,bw:dims.bw*scale,bh:dims.bh*scale,x:RW*0.78,y:RH*0.12,opacity:parseFloat($('logoOpacity').value||'0.9')};renderFinal();updateButtons();toast('Logomarca carregada.')}catch{toast('Não foi possível abrir a logomarca.')}});
 
@@ -143,9 +143,12 @@ function roundRectPath(ctx,x,y,w,h,r){const rr=Math.min(r,w/2,h/2);ctx.moveTo(x+
 function clipBackgroundZones(ctx,sx=1,sy=1){ctx.beginPath(); roundRectPath(ctx,235*sx,35*sy,950*sx,150*sy,22*sx); roundRectPath(ctx,6*sx,190*sy,105*sx,365*sy,18*sx); roundRectPath(ctx,165*sx,160*sy,48*sx,320*sy,14*sx); roundRectPath(ctx,671*sx,170*sy,94*sx,370*sy,14*sx); roundRectPath(ctx,1275*sx,155*sy,74*sx,365*sy,18*sx); roundRectPath(ctx,204*sx,185*sy,50*sx,180*sy,16*sx); roundRectPath(ctx,1185*sx,185*sy,50*sx,180*sy,16*sx); ctx.clip(); }
 function highlightBackgroundZones(ctx,sx=1,sy=1){ctx.beginPath(); roundRectPath(ctx,235*sx,35*sy,950*sx,150*sy,22*sx); roundRectPath(ctx,6*sx,190*sy,105*sx,365*sy,18*sx); roundRectPath(ctx,165*sx,160*sy,48*sx,320*sy,14*sx); roundRectPath(ctx,671*sx,170*sy,94*sx,370*sy,14*sx); roundRectPath(ctx,1275*sx,155*sy,74*sx,365*sy,18*sx); roundRectPath(ctx,204*sx,185*sy,50*sx,180*sy,16*sx); roundRectPath(ctx,1185*sx,185*sy,50*sx,180*sy,16*sx); ctx.stroke(); }
 
+// V6: individually calibrated silhouettes, in 900 x 675 photo coordinates.
+// Both the front rim and base are convex downward. The same surface geometry
+// drives the clipping AND texture coordinates (not a flat rectangle).
 const mugs=[
- {cx:285.5,maskRx:151,sampleRx:157,top:168,bottom:520},
- {cx:619.5,maskRx:151,sampleRx:157,top:168,bottom:520}
+ {left:129.2,right:440.2,topLeft:144.8,topRight:144.4,topDepth:13.1,bottomLeft:515.5,bottomRight:515.8,bottomDepth:29.0},
+ {left:463.6,right:774.0,topLeft:143.8,topRight:144.0,topDepth:13.8,bottomLeft:515.8,bottomRight:515.0,bottomDepth:29.4}
 ];
 function renderArtScene(){
  const temp=document.createElement('canvas'); temp.width=RW; temp.height=RH; const tx=temp.getContext('2d',{willReadFrequently:true});
@@ -153,26 +156,33 @@ function renderArtScene(){
  if(!artApplied||!artSaved||!artSource) return temp;
  ec.fillStyle='#fff'; ec.fillRect(0,0,W,H); drawLayerOn(ec,artSource,{...artSaved,opacity:1});
  const src=ec.getImageData(0,0,W,H).data;
- const out=tx.getImageData(0,0,RW,RH), dst=out.data; const ang=1.18, sin=Math.sin(ang), bleed=12;
- for(let m=0;m<2;m++){
+ const out=tx.getImageData(0,0,RW,RH), dst=out.data;
+ const aa=0.85; // subpixel blend, never outside the calibrated surface
+ for(let m=0;m<mugs.length;m++){
    const g=mugs[m], half=(artSaved.swap?1-m:m), start=half*W/2, sw=W/2;
-   for(let y=Math.floor((g.top-12)*S); y<=Math.ceil((g.bottom+2)*S); y++){
-     for(let x=Math.floor((g.cx-g.maskRx-2)*S); x<=Math.ceil((g.cx+g.maskRx+2)*S); x++){
-       const rawMaskNx=(x/S-g.cx)/g.maskRx; if(rawMaskNx<-1.01||rawMaskNx>1.01) continue;
-       const maskNx=clamp(rawMaskNx,-1,1);
-       const rawSampleNx=(x/S-g.cx)/g.sampleRx; const sampleNx=clamp(rawSampleNx,-1,1);
-       const curve=1-Math.sqrt(Math.max(0,1-maskNx*maskNx));
-       const t=g.top-9*curve,b=g.bottom-18*curve; const v=(y/S-t)/(b-t); if(v<0||v>1) continue;
-       const uBase=(Math.asin(sampleNx*sin)/ang+1)/2;
-       const u=clamp(uBase,-0.03,1.03);
-       const sx=clamp(start-bleed+u*(sw-1+bleed*2),start,start+sw-1); const sy=clamp(v*(H-1),0,H-1);
-       const ix=Math.floor(sx), iy=Math.floor(sy), fx=sx-ix, fy=sy-iy; const ix2=Math.min(ix+1,start+sw-1), iy2=Math.min(iy+1,H-1);
-       const a=(iy*W+ix)*4, bb=(iy*W+ix2)*4, c=(iy2*W+ix)*4, d=(iy2*W+ix2)*4; const di=(y*RW+x)*4;
-       const edge=clamp(Math.min(uBase,1-uBase,v,1-v)*170 + Math.max(0,1-Math.abs(rawMaskNx))*1.7,0,1);
+   const cx=(g.left+g.right)/2, rx=(g.right-g.left)/2;
+   for(let x=Math.ceil(g.left*S);x<g.right*S;x++){
+     const px=(x+.5)/S, nx=(px-cx)/rx;
+     if(Math.abs(nx)>=1) continue;
+     const front=Math.sqrt(Math.max(0,1-nx*nx)), f=(nx+1)/2;
+     // Elliptical front edges: both curves dip in the middle, just like the ceramic.
+     const t=g.topLeft*(1-f)+g.topRight*f+g.topDepth*front;
+     const b=g.bottomLeft*(1-f)+g.bottomRight*f+g.bottomDepth*front;
+     // Inverse cylinder: evenly spaced angles project closer together at the sides.
+     const u=(Math.asin(nx)+Math.PI/2)/Math.PI;
+     const sx=start+u*(sw-1), ix=Math.floor(sx), fx=sx-ix, ix2=Math.min(ix+1,start+sw-1);
+     const edgeX=clamp(Math.min(px-g.left,g.right-px)*S/aa,0,1);
+     for(let y=Math.max(0,Math.ceil(t*S-.5));y<Math.min(RH,b*S-.5);y++){
+       const py=(y+.5)/S, v=(py-t)/(b-t); if(v<0||v>1) continue;
+       const sy=v*(H-1), iy=Math.floor(sy), fy=sy-iy, iy2=Math.min(iy+1,H-1);
+       const a=(iy*W+ix)*4, bb=(iy*W+ix2)*4, c=(iy2*W+ix)*4, d=(iy2*W+ix2)*4;
+       const di=(y*RW+x)*4;
+       const coverage=Math.min(edgeX,clamp(Math.min(py-t,b-py)*S/aa,0,1));
        for(let k=0;k<3;k++){
-         const p=(src[a+k]*(1-fx)+src[bb+k]*fx)*(1-fy)+(src[c+k]*(1-fx)+src[d+k]*fx)*fy;
+         const ink=(src[a+k]*(1-fx)+src[bb+k]*fx)*(1-fy)+(src[c+k]*(1-fx)+src[d+k]*fx)*fy;
          const ceramic=base.data[di+k];
-         dst[di+k]=ceramic*(1-edge)+edge*(ceramic*(p/255)+((255-p)/255)*2.05);
+         const printed=ceramic*(ink/255)+2*(1-ink/255);
+         dst[di+k]=ceramic+(printed-ceramic)*coverage;
        }
      }
    }
