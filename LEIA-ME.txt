@@ -1,19 +1,7 @@
-MOCKUP CANECAS — V6 R6 | Publicação PWA
+MOCKUP CANECAS V6 R6 — PUBLICAÇÃO CORRIGIDA
 
-Versão de uso pessoal, sem licenciamento ou tela de ativação.
-Cenário 01: Natal vermelho e dourado (padrão)
-Cenário 02: romântico rosa original
-Cenário 03: Natal rosé
-Cenário 04: Natal verde e dourado
-Cenário 05: azul e dourado
-
-PUBLICAÇÃO
-1. Guarde um backup dos arquivos atuais do repositório.
-2. Extraia o ZIP. Envie o conteúdo da pasta diretamente à raiz da branch usada pelo GitHub Pages (ou à pasta de publicação já configurada). Mantenha scenes/ e seu conteúdo.
-3. Confirme a substituição dos arquivos de mesmo nome e faça Commit changes.
-4. Em Settings > Pages, confira a fonte de publicação existente. Abra o endereço HTTPS após o deploy.
-5. No Chrome do Android, abra o endereço e use Instalar aplicativo ou Adicionar à tela inicial.
-6. Se aparecer a versão antiga, feche e reabra o aplicativo após acessar o site conectado à internet.
-
-O primeiro carregamento online prepara os arquivos para uso offline. O ZIP não é APK.
-As artes e logomarcas dos clientes são processadas localmente. Não inclua arquivos pessoais no repositório público.
+Todos os cenários, máscaras, CSS e JavaScript estão incorporados em index.html.
+Envie os cinco arquivos de execução diretamente à raiz do repositório, substituindo os antigos. Não é necessário enviar pastas. LEIA-ME.txt é opcional. Os arquivos antigos app.js, style.css, scenes e imagens de base não são usados nesta revisão.
+Aguarde o deploy do GitHub Pages. Feche as janelas anônimas anteriores e abra uma nova para testar. Se necessário, limpe somente os dados do site (isso remove dados locais).
+O cenário 01 é o Natal vermelho e dourado; o cenário 02 é o romântico original.
+A primeira abertura deve ocorrer online. Sem licenciamento ou tela de ativação.
